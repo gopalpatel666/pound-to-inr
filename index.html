@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GBP to INR Tracker</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    .rate-box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px auto;
+      width: 300px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+      margin: auto;
+      border-collapse: collapse;
+      width: 80%;
+      background: white;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+    }
+    th {
+      background: #3498db;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<h1>GBP to INR Tracker 💷➡️₹</h1>
+
+<div class="rate-box">
+  <h2>Live Rate</h2>
+  <p id="rate">Loading...</p>
+</div>
+
+<h2>📅 Historical Data</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>GBP → INR</th>
+    </tr>
+  </thead>
+  <tbody id="history"></tbody>
+</table>
+
+<script>
+const API_URL = "https://api.exchangerate-api.com/v4/latest/GBP";
+
+async function fetchRate() {
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    const rate = data.rates.INR;
+
+    document.getElementById("rate").innerText = "1 GBP = ₹" + rate;
+
+    saveDailyRate(rate);
+    displayHistory();
+
+  } catch (error) {
+    document.getElementById("rate").innerText = "Error fetching data";
+  }
+}
+
+function saveDailyRate(rate) {
+  const today = new Date().toISOString().split("T")[0];
+  let history = JSON.parse(localStorage.getItem("gbpHistory")) || {};
+
+  // Save only once per day
+  if (!history[today]) {
+    history[today] = rate;
+    localStorage.setItem("gbpHistory", JSON.stringify(history));
+  }
+}
+
+function displayHistory() {
+  let history = JSON.parse(localStorage.getItem("gbpHistory")) || {};
+  const table = document.getElementById("history");
+
+  table.innerHTML = "";
+
+  Object.keys(history).sort().reverse().forEach(date => {
+    let row = `<tr>
+      <td>${date}</td>
+      <td>₹${history[date]}</td>
+    </tr>`;
+    table.innerHTML += row;
+  });
+}
+
+// Fetch immediately
+fetchRate();
+
+// Optional: refresh every 1 hour
+setInterval(fetchRate, 3600000);
+</script>
+
+</body>
+</html>
